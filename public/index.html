@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧧 I Ching — Oráculo Chinês</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #6b1a1a;
+      background-image: radial-gradient(circle at 20% 30%, #8a2a2a, #4a0f0f);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+      font-family: 'Inter', sans-serif;
+      color: #f5ede5;
+    }
+    #app {
+      background: linear-gradient(180deg, #f7f0e6 0%, #ede3d4 100%);
+      max-width: 640px;
+      width: 100%;
+      border-radius: 2.5rem;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.3);
+      border: 1px solid #c9b69b;
+      position: relative;
+      overflow: hidden;
+    }
+    #app::before {
+      content: "⚘";
+      position: absolute;
+      top: 1.2rem;
+      right: 1.8rem;
+      font-size: 2.4rem;
+      color: #b22222;
+      opacity: 0.25;
+      transform: rotate(15deg);
+      font-family: serif;
+    }
+    .chinese-deco {
+      text-align: center;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.2rem;
+      color: #b22222;
+      letter-spacing: 6px;
+      opacity: 0.4;
+      margin-bottom: 0.25rem;
+    }
+    #app h1 {
+      font-family: 'Noto Serif SC', serif;
+      font-weight: 700;
+      font-size: 2.4rem;
+      text-align: center;
+      color: #3d2a1e;
+      letter-spacing: 4px;
+      margin-bottom: 0.25rem;
+    }
+    #app .subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #7a6652;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #d6c5b0;
+      padding-bottom: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    #intro {
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #5a4a3a;
+      max-width: 440px;
+      margin: 0 auto 1.5rem auto;
+      padding: 0.8rem 1.2rem;
+      background: rgba(255, 215, 175, 0.2);
+      border-radius: 2rem;
+      border: 1px solid #dccbbc;
+    }
+    #question textarea {
+      width: 100%;
+      min-height: 60px;
+      padding: 0.9rem 1.2rem;
+      border: 1px solid #c9b69b;
+      border-radius: 1.5rem;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      resize: vertical;
+      background: #fcf8f2;
+      color: #2c1f18;
+      transition: border 0.3s;
+    }
+    #question textarea:focus {
+      outline: none;
+      border-color: #b22222;
+      box-shadow: 0 0 0 3px rgba(178, 34, 34, 0.15);
+    }
+    #cast-btn {
+      display: block;
+      width: 100%;
+      padding: 0.9rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: #b22222;
+      color: #fcf8f2;
+      border: none;
+      border-radius: 3rem;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.15s;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      box-shadow: 0 6px 0 #7a1616;
+      margin-top: 0.5rem;
+    }
+    #cast-btn:hover { background: #9e1a1a; transform: translateY(-2px); }
+    #cast-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #7a1616; }
+    #cast-btn:disabled { opacity: 0.5; transform: translateY(2px); box-shadow: 0 2px 0 #7a1616; cursor: not-allowed; }
+    #progress { text-align: center; font-size: 0.9rem; color: #7a6652; min-height: 1.8rem; margin-top: 0.5rem; font-weight: 500; }
+    #coins { display: flex; justify-content: center; gap: 1.2rem; margin: 1rem 0 1.5rem 0; }
+    .coin {
+      width: 56px; height: 56px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; font-weight: 600;
+      background: radial-gradient(circle at 30% 30%, #f7e8c4, #d4b88c);
+      border: 2px solid #b89a72;
+      color: #3d2a1e;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2), inset 0 -2px 0 rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+      font-family: serif;
+    }
+    .coin.flipping { animation: flip 0.6s ease; }
+    @keyframes flip { 0% { transform: rotateY(0); } 50% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+    #hexagram-area { display: none; flex-direction: column; align-items: center; gap: 1.8rem; width: 100%; margin-top: 1.5rem; border-top: 1px solid #d6c5b0; padding-top: 2rem; }
+    #hex-title { text-align: center; }
+    #hex-number { font-size: 0.85rem; color: #b22222; font-weight: 600; letter-spacing: 2px; }
+    #hex-name { font-family: 'Noto Serif SC', serif; font-size: 2rem; font-weight: 700; color: #2c1f18; }
+    #hex-chinese { font-family: 'Noto Serif SC', serif; font-size: 1.8rem; color: #b22222; margin-top: 0.1rem; }
+    #hex-lines { display: flex; flex-direction: column-reverse; gap: 0.6rem; align-items: center; width: 100%; max-width: 300px; }
+    .line-row { display: flex; align-items: center; justify-content: center; gap: 0.8rem; width: 100%; }
+    .line-svg { width: 140px; height: 16px; }
+    .line-svg rect { fill: #000000 !important; }
+    .line-marker { font-size: 0.7rem; color: #b22222; font-weight: 600; width: 50px; text-align: left; }
+    .section { width: 100%; background: rgba(255, 248, 240, 0.5); border-radius: 1.5rem; padding: 1.2rem 1.5rem; border: 1px solid #dccbbc; }
+    .section-label { font-size: 0.7rem; font-weight: 600; color: #b22222; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.4rem; }
+    .section-text { font-size: 0.95rem; line-height: 1.8; color: #2c1f18; }
+    #result-hex-area { display: none; flex-direction: column; align-items: center; gap: 1.2rem; width: 100%; border-top: 1px solid #d6c5b0; padding-top: 1.5rem; margin-top: 0.5rem; }
+    #result-number { font-size: 0.85rem; color: #b22222; font-weight: 600; }
+    #result-name { font-family: 'Noto Serif SC', serif; font-size: 1.6rem; font-weight: 700; color: #2c1f18; }
+    #result-lines { display: flex; flex-direction: column-reverse; gap: 0.5rem; align-items: center; width: 100%; max-width: 260px; }
+    #again-btn { font-size: 0.9rem; padding: 0.7rem 2rem; cursor: pointer; background: transparent; border: 1.5px solid #b89a72; border-radius: 3rem; color: #5a4a3a; font-weight: 500; transition: all 0.25s; margin-top: 0.5rem; letter-spacing: 1px; }
+    #again-btn:hover { background: #b22222; color: #fcf8f2; border-color: #b22222; }
+    @media (max-width: 500px) { #app { padding: 1.8rem 1.2rem; } #app h1 { font-size: 1.8rem; } .coin { width: 48px; height: 48px; font-size: 1rem; } .line-svg { width: 100px; } #hex-name { font-size: 1.5rem; } #hex-chinese { font-size: 1.4rem; } }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <div class="chinese-deco">☯ 易 經 ☯</div>
+  <h1>I Ching</h1>
+  <div class="subtitle">Oráculo das Mutações</div>
+  <div id="intro">Pense numa pergunta ou situação. O oráculo monta o hexagrama lançando três moedas, seis vezes — o método tradicional chinês.</div>
+  <div id="question"><textarea id="q-input" placeholder="Sua pergunta (opcional)..."></textarea></div>
+  <button id="cast-btn" onclick="startCast()">⚘ Lançar as moedas</button>
+  <div id="progress"></div>
+  <div id="coins">
+    <div class="coin" id="c0">—</div>
+    <div class="coin" id="c1">—</div>
+    <div class="coin" id="c2">—</div>
+  </div>
+
+  <div id="hexagram-area">
+    <div id="hex-title"><div id="hex-number"></div><div id="hex-name"></div><div id="hex-chinese"></div></div>
+    <div id="hex-lines"></div>
+    <div class="section"><div class="section-label">📜 Julgamento</div><div class="section-text" id="hex-judgment"></div></div>
+    <div class="section"><div class="section-label">🖋️ Imagem</div><div class="section-text" id="hex-image"></div></div>
+    <div class="section" id="changing-block"><div class="section-label">⚡ Linhas em mutação</div><div class="section-text" id="hex-changing"></div></div>
+    <div id="result-hex-area">
+      <div id="result-title"><div id="result-number"></div><div id="result-name"></div></div>
+      <div id="result-lines"></div>
+      <div class="section"><div class="section-label">🌀 Hexagrama resultante</div><div class="section-text" id="result-judgment"></div></div>
+    </div>
+    <button id="again-btn" onclick="reset()">✦ Consultar novamente</button>
+  </div>
+</div>
+
+<script>
+const HEX = {
+"111111":{n:1,name:"Ch'ien — O Criativo",cn:"乾",j:"A força criativa primordial. Êxito sustentado vem de perseverança firme e correta. Um momento de grande potencial e energia ativa — aja com vigor, mas sem arrogância.",i:"O céu se move com força incessante; a pessoa superior se fortalece sem descanso."},
+"000000":{n:2,name:"K'un — O Receptivo",cn:"坤",j:"A força receptiva e devotada. O êxito vem através da entrega, não da iniciativa. Como a terra que sustenta tudo, ganhe seguindo, não liderando — por enquanto.",i:"A terra acolhe com devoção generosa; a pessoa superior sustenta o mundo com virtude ampla."},
+"010001":{n:3,name:"Chun — Dificuldade Inicial",cn:"屯",j:"Início difícil, como o broto que luta para romper a terra. Não force o avanço sozinho — busque ajuda e aja com cautela organizada. O caos inicial cede a ordem com paciência.",i:"Trovão e água: tempos de confusão pedem ordenação cuidadosa, não pressa."},
+"100010":{n:4,name:"Meng — Insensatez Juvenil",cn:"蒙",j:"Inexperiência que busca orientação. O êxito vem de reconhecer o que não se sabe e perguntar com sinceridade — mas só uma vez; perguntas repetidas e ansiosas confundem a resposta.",i:"Uma nascente brota ao pé da montanha: a pessoa superior nutre o caráter através de ação resoluta."},
+"111010":{n:5,name:"Hsu — Esperar (Nutrição)",cn:"需",j:"Um momento de espera necessária diante do perigo. Não force a travessia agora — alimente-se de confiança interior e paciência. A oportunidade certa virá.",i:"Nuvens sobem ao céu: espere com serenidade, coma e beba, esteja alegre."},
+"010111":{n:6,name:"Sung — O Conflito",cn:"訟",j:"Tensão e desentendimento. Mesmo com razão, insistir até o fim traz infortúnio. É melhor buscar um meio-termo do que levar a disputa adiante.",i:"Céu e água seguem direções opostas: a pessoa superior planeja cuidadosamente o início de tudo, evitando o conflito antes que comece."},
+"010000":{n:7,name:"Shih — O Exército",cn:"師",j:"Disciplina coletiva canalizada por um líder experiente e justo. Empreendimentos que exigem organização em massa pedem regras claras e um comando firme, não impulsividade individual.",i:"No meio da terra há água: a pessoa superior nutre as massas com generosidade e tolerância."},
+"000010":{n:8,name:"Pi — Solidariedade",cn:"比",j:"União em torno de um centro comum. O momento favorece alianças e busca por apoio mútuo — mas decida logo com quem se unir, pois hesitar tarde demais traz infortúnio.",i:"Água sobre a terra: os antigos reis uniam os estados sob laços de afeto e respeito mútuo."},
+"111011":{n:9,name:"Hsiao Ch'u — Pequena Contenção",cn:"小畜",j:"Força contida por uma influência suave, ainda fraca para deter algo grande. É um tempo de pequenos avanços e refinamento interior, não de ações decisivas.",i:"O vento percorre o céu: a pessoa superior refina sua virtude exterior nos pequenos detalhes."},
+"110111":{n:10,name:"Lu — Pisar (Conduta)",cn:"履",j:"Andar com cuidado, como pisar na cauda de um tigre. Conduta correta e cortesia genuína evitam o perigo mesmo em situações delicadas.",i:"Céu acima, lago abaixo: a pessoa superior distingue alto e baixo, e assim firma a vontade do povo."},
+"111000":{n:11,name:"T'ai — Paz",cn:"泰",j:"Céu e terra em harmonia total — um período de prosperidade, fluxo livre entre o alto e o baixo. Os pequenos assuntos se resolvem fácil; é tempo de agir com confiança.",i:"Céu e terra se unem: o governante modela e completa o curso da natureza, ajudando todos a prosperarem."},
+"000111":{n:12,name:"P'i — Estagnação",cn:"否",j:"Céu e terra não se comunicam — um período de bloqueio e desarmonia. Não force grandes empreendimentos; retraia-se, mantenha a integridade e espere a virada.",i:"Céu e terra não se unem: a pessoa superior se retrai em sua virtude para evitar dificuldades, sem buscar honras."},
+"101111":{n:13,name:"T'ung Jen — Companhia com os Homens",cn:"同人",j:"União sincera de propósitos com outros, baseada em princípios abertos, não em interesse de clã. Grandes empreendimentos coletivos prosperam quando a intenção é clara e justa.",i:"Céu e fogo: a pessoa superior organiza os povos distinguindo categorias e seres com discernimento claro."},
+"111101":{n:14,name:"Ta Yu — Grande Posse",cn:"大有",j:"Abundância sob o signo de força guiada por modéstia. Grande sucesso material e influência chegam, mas devem ser administrados com humildade para não se perder.",i:"Fogo no alto do céu: a pessoa superior reprime o mal e promove o bem, obedecendo à vontade benevolente do céu."},
+"001000":{n:15,name:"Ch'ien — Modéstia",cn:"謙",j:"A modéstia genuína atrai sucesso constante. Quem se mantém humilde mesmo tendo mérito é sustentado; é um dos hexagramas mais favoráveis em qualquer circunstância.",i:"No meio da terra há uma montanha: a pessoa superior reduz o que é demais e aumenta o que é pouco, pesando as coisas com equidade."},
+"000100":{n:16,name:"Yu — Entusiasmo",cn:"豫",j:"Movimento natural e alegre que inspira outros a seguir voluntariamente. É hora de agir, organizar, mobilizar — desde que a intenção venha de dentro, não imposta de fora.",i:"Trovão emerge da terra com força: os antigos reis compunham música para honrar a virtude."},
+"011001":{n:17,name:"Sui — Seguir",cn:"隨",j:"Adaptar-se ao tempo e às circunstâncias com flexibilidade. Quem sabe quando seguir e ceder, sem perder a própria integridade, encontra grande êxito.",i:"Trovão no meio do lago: a pessoa superior recolhe-se ao escurecer para descansar."},
+"100110":{n:18,name:"Ku — Trabalho no que Foi Corrompido",cn:"蠱",j:"Decadência acumulada por negligência passada exige reparo ativo. É hora de enfrentar o que foi deixado deteriorar, com determinação — o esforço será recompensado.",i:"Vento sopra ao pé da montanha: a pessoa superior desperta o povo e fortalece seu caráter."},
+"110000":{n:19,name:"Lin — Aproximação",cn:"臨",j:"Uma influência crescente se aproxima, trazendo nova energia e oportunidade. O sucesso é grande agora, mas lembre-se de que toda maré também recua — não exagere.",i:"A terra acima do lago: a pessoa superior ensina sem se cansar, e tolera e protege o povo sem limites."},
+"000011":{n:20,name:"Kuan — Contemplação",cn:"觀",j:"Um momento de observação atenta antes de agir. Como quem contempla de cima, ganhe perspectiva e compreensão profunda da situação antes de se mover.",i:"O vento percorre a terra: os antigos reis visitavam as regiões para observar o povo e instruí-lo."},
+"100101":{n:21,name:"Shih Ho — Morder Através",cn:"噬嗑",j:"Um obstáculo entre as partes precisa ser firmemente removido, como morder algo duro até romper. Justiça clara e ação decisiva resolvem o impasse.",i:"Trovão e relâmpago: os antigos reis tornavam as penas claras e faziam cumprir as leis com firmeza."},
+"101001":{n:22,name:"Pi — Graça",cn:"賁",j:"Beleza e forma refinam o conteúdo, mas não o substituem. É tempo de cuidar da aparência e da forma das coisas, sem esquecer que a essência importa mais.",i:"Fogo ao pé da montanha: a pessoa superior esclarece assuntos cotidianos, mas evita decidir litígios apenas pela aparência."},
+"000001":{n:23,name:"Po — Decomposição",cn:"剝",j:"Um processo de declínio avançado, como a casa que desmorona pela base. Não é hora de agir contra a maré — retraia-se e espere o ciclo se completar.",i:"A montanha repousa sobre a terra: os que estão no alto só se sustentam se beneficiarem os que estão embaixo."},
+"100000":{n:24,name:"Fu — O Retorno",cn:"復",j:"Depois do ponto mais baixo, a luz começa a retornar. Um novo começo surge naturalmente, sem forçar — movimento que vem por si, no tempo certo.",i:"Trovão no meio da terra: os antigos reis fechavam as passagens no solstício, e viajantes e mercadores não se deslocavam."},
+"100111":{n:25,name:"Wu Wang — Inocência",cn:"無妄",j:"Agir de acordo com a verdade interior, sem cálculo nem segunda intenção. O sucesso vem de manter-se correto e espontâneo; forçar ou manipular traz infortúnio.",i:"Sob o céu o trovão se move: os antigos reis, ricos em virtude, nutriam todos os seres em harmonia com o tempo."},
+"111001":{n:26,name:"Ta Ch'u — Grande Contenção",cn:"大畜",j:"Forte energia acumulada e refinada por restrição consciente — não para deter o avanço, mas para acumular força e sabedoria. Um período de preparo intenso antes de uma grande ação.",i:"Céu no meio da montanha: a pessoa superior estuda os feitos e palavras do passado para fortalecer o caráter."},
+"100001":{n:27,name:"I — As Comissuras da Boca (Nutrição)",cn:"頤",j:"O que você consome — em alimento, palavras e ideias — molda quem você se torna. Cuide do que nutre a si e aos outros com cuidado e moderação.",i:"Trovão ao pé da montanha: a pessoa superior é cuidadosa nas palavras e moderada na comida e bebida."},
+"011110":{n:28,name:"Ta Kuo — Predomínio do Grande",cn:"大過",j:"Uma carga excessiva ameaça quebrar a estrutura que a sustenta — um momento extraordinário e crítico. Aja com coragem, mas reconheça os limites antes que cedam.",i:"O lago submerge a árvore: a pessoa superior, mesmo sozinha, permanece firme sem medo, e se retira do mundo sem se afligir."},
+"010010":{n:29,name:"K'an — A Água Abismal",cn:"坎",j:"Perigo repetido, como água que flui através de abismos sem parar. A chave é manter sinceridade interior e seguir adiante com constância, sem hesitar diante do risco.",i:"Água flui continuamente: a pessoa superior mantém uma conduta de virtude constante e pratica os assuntos do ensino."},
+"101101":{n:30,name:"Li — O Aderente (Fogo)",cn:"離",j:"Clareza que se sustenta apoiando-se em algo, como a chama que precisa de combustível. Cultive aquilo a que você se apega — cuidado e luminosidade trazem êxito.",i:"Luz dupla cria o fogo: o grande homem perpetua o brilho, iluminando as quatro direções."},
+"001110":{n:31,name:"Hsien — Influência (Atração)",cn:"咸",j:"Atração mútua espontânea, como o vento que move o lago. É um tempo favorável para aproximação sincera e receptividade — relações começam com sensibilidade genuína.",i:"Um lago no alto da montanha: a pessoa superior recebe os outros com mente aberta e disponível."},
+"011100":{n:32,name:"Heng — Duração",cn:"恆",j:"Persistência constante no caminho certo, sem mudanças bruscas. O sucesso vem de manter um curso firme através do tempo, adaptando-se sem perder a essência.",i:"Trovão e vento se acompanham constantemente: a pessoa superior permanece firme, sem mudar de direção."},
+"001111":{n:33,name:"Tun — Retirada",cn:"遯",j:"É hora de recuar estrategicamente diante de uma força crescente, não de confronto. Retirar-se a tempo, com dignidade, preserva força para o futuro.",i:"A montanha sob o céu: a pessoa superior mantém distância dos inferiores, sem ódio, mas com reserva."},
+"111100":{n:34,name:"Ta Chuang — Poder do Grande",cn:"大壯",j:"Grande força em movimento — mas o poder verdadeiro exige autocontrole. Avançar com força sem perder a correção é o que garante o êxito duradouro.",i:"Trovão no alto do céu: a pessoa superior não pisa em caminhos contrários ao decoro."},
+"000101":{n:35,name:"Chin — Progresso",cn:"晉",j:"Avanço rápido e visível, como o sol nascendo sobre a terra. É um momento de reconhecimento e expansão natural — siga em frente com confiança.",i:"O sol se eleva sobre a terra: a pessoa superior ilumina seu próprio caráter brilhante."},
+"101000":{n:36,name:"Ming I — Obscurecimento da Luz",cn:"明夷",j:"Um momento em que a clareza precisa se esconder para sobreviver, como o sol que se põe sob a terra. Mantenha seus princípios em segredo até que o ambiente seja mais seguro.",i:"A luz se esconde sob a terra: a pessoa superior conduz a massa velando seu brilho, permanecendo clara internamente."},
+"101011":{n:37,name:"Chia Jen — A Família",cn:"家人",j:"A ordem começa em casa. Relações próximas e estruturas familiares pedem clareza de papéis e firmeza afetuosa — de dentro para fora vem a estabilidade.",i:"Vento sai do fogo: a pessoa superior tem substância em suas palavras e constância em sua conduta."},
+"110101":{n:38,name:"K'uei — Oposição",cn:"睽",j:"Forças que se afastam apesar de pertencerem juntas. Pequenos progressos são possíveis mesmo em meio à divergência — busque pontos de encontro nos pequenos detalhes.",i:"Fogo e lago se afastam: a pessoa superior, em meio à comunhão geral, mantém suas distinções individuais."},
+"010100":{n:39,name:"Chien — Obstrução",cn:"蹇",j:"Um obstáculo real bloqueia o caminho à frente. Avançar sozinho não funciona — é hora de parar, refletir e buscar apoio de quem tem mais experiência.",i:"Água na montanha: a pessoa superior volta-se para si mesma e cultiva seu próprio caráter."},
+"001010":{n:40,name:"Hsieh — Liberação",cn:"解",j:"A tensão se rompe e a libertação chega, como trovão e chuva após o calor acumulado. É hora de perdoar erros passados e seguir adiante com leveza.",i:"Trovão e chuva se manifestam: a pessoa superior perdoa as faltas e trata os erros com indulgência."},
+"110001":{n:41,name:"Sun — Diminuição",cn:"損",j:"Reduzir o que é excessivo embaixo para fortalecer o que está em cima — sacrifício consciente que, feito com sinceridade, traz benefício real no fim.",i:"Um lago ao pé da montanha: a pessoa superior controla a raiva e reprime os desejos."},
+"100011":{n:42,name:"I — Aumento",cn:"益",j:"Um período fértil de crescimento e benefício mútuo. É favorável agir, empreender e investir — a energia do momento sustenta grandes empreendimentos.",i:"Vento e trovão se intensificam mutuamente: a pessoa superior, ao ver o bem, o imita; ao errar, se corrige."},
+"111110":{n:43,name:"Kuai — Ruptura (Resolução)",cn:"夬",j:"O momento de eliminar firmemente o que é corrupto, com determinação clara mas sem violência desnecessária. Anuncie suas intenções abertamente antes de agir.",i:"O lago sobe ao céu: a pessoa superior distribui riqueza aos de baixo e evita acumular virtude apenas para si."},
+"011111":{n:44,name:"Kou — Encontro Inesperado",cn:"姤",j:"Um encontro súbito com uma força sutil, que pode crescer rapidamente se não for contida desde o início. Cuidado com influências pequenas que ganham poder com o tempo.",i:"Sob o céu, o vento: o governante dissemina seus mandamentos e os anuncia em todas as direções."},
+"000110":{n:45,name:"Ts'ui — Reunião",cn:"萃",j:"Pessoas e recursos se reúnem em torno de um propósito comum. É um momento favorável para grandes reuniões e empreendimentos coletivos, conduzidos com sinceridade.",i:"O lago sobe sobre a terra: a pessoa superior renova as armas para enfrentar o inesperado."},
+"011000":{n:46,name:"Sheng — Ascensão",cn:"升",j:"Crescimento gradual e natural, como a árvore que cresce da terra. O avanço é constante, sem pressa, e leva ao sucesso através de esforço sustentado.",i:"No meio da terra cresce a árvore: a pessoa superior, com caráter complacente, acumula pequenas coisas para alcançar o que é alto e grande."},
+"010110":{n:47,name:"K'un — Exaustão (Opressão)",cn:"困",j:"Um período de dificuldade e recursos limitados. Mesmo em meio à exaustão, manter a integridade interior e a palavra firme garante que o êxito chegue no fim.",i:"Não há água no lago: a pessoa superior arrisca a vida para realizar sua vontade."},
+"010011":{n:48,name:"Ching — O Poço",cn:"井",j:"Uma fonte de sustento que permanece estável mesmo quando cidades ao redor mudam. Mantenha e renove suas fontes de recursos e sabedoria; não as deixe se deteriorar.",i:"Água sobre a madeira: a pessoa superior encoraja o trabalho do povo e os aconselha a se ajudarem mutuamente."},
+"101110":{n:49,name:"Ko — Revolução (Mudança)",cn:"革",j:"Mudança radical necessária e justificada, como a transformação de estações. Quando feita no momento certo e com sinceridade, a revolução traz grande êxito.",i:"Fogo no meio do lago: a pessoa superior organiza o calendário e torna claras as estações do tempo."},
+"011101":{n:50,name:"Ting — O Caldeirão",cn:"鼎",j:"Transformação e refinamento, como o caldeirão que cozinha o alimento bruto até torná-lo nutritivo. É hora de cultivar o que é valioso e compartilhar seus frutos.",i:"Fogo sobre a madeira: a pessoa superior consolida seu destino tornando sua posição correta."},
+"001001":{n:51,name:"Chen — O Despertar (Trovão)",cn:"震",j:"Um choque súbito que sacode, mas não destrói — uma oportunidade de despertar e reavaliação. Mantenha a calma interior mesmo em meio ao susto inicial.",i:"Trovão sobre trovão: a pessoa superior, em temor e tremor, examina-se e reforma seu caráter."},
+"100100":{n:52,name:"Ken — Manter Quieto (Montanha)",cn:"艮",j:"Um momento para parar, ficar quieto e voltar-se para dentro. A imobilidade consciente — não a passividade vazia — traz clareza e ausência de culpa.",i:"Montanhas erguidas lado a lado: a pessoa superior não pensa além de sua própria posição."},
+"001011":{n:53,name:"Chien — Desenvolvimento Gradual",cn:"漸",j:"Progresso lento e constante, como uma árvore que cresce na montanha — passo a passo, sem atalhos. O que se constrói devagar tende a durar.",i:"Sobre a montanha há uma árvore: a pessoa superior permanece firme em sua virtude e dignidade, melhorando os costumes."},
+"110100":{n:54,name:"Kuei Mei — A Donzela que se Casa",cn:"歸妹",j:"Uma situação subordinada que exige tato especial, como alguém que entra numa posição secundária. Agir sem clareza de papel traz infortúnio — cautela e modéstia são essenciais.",i:"Trovão sobre o lago: a pessoa superior compreende o caráter transitório das relações, vendo além das aparências."},
+"101100":{n:55,name:"Feng — Abundância",cn:"豐",j:"Um pico de plenitude e clareza, como o sol ao meio-dia. Aproveite o auge do momento, mas saiba que a abundância também tem seu ciclo — não se acomode.",i:"Trovão e relâmpago juntos: a pessoa superior decide casos e executa punições com firmeza."},
+"001101":{n:56,name:"Lu — O Viajante",cn:"旅",j:"Uma fase de transição e impermanência, como quem está de passagem. Mantenha modéstia e cautela em terreno desconhecido — o viajante prudente é bem recebido.",i:"Fogo sobre a montanha: a pessoa superior é clara e cautelosa ao aplicar punições, sem prolongar litígios."},
+"011011":{n:57,name:"Sun — O Suave (Penetrante)",cn:"巽",j:"Influência gentil e persistente, como o vento que penetra todos os espaços. A suavidade contínua, repetida sem força, alcança o que a pressão direta não consegue.",i:"Ventos seguem um ao outro: a pessoa superior espalha seus mandamentos repetidamente, agindo com clareza."},
+"110110":{n:58,name:"Tui — O Alegre (Lago)",cn:"兌",j:"Alegria genuína compartilhada com outros, como dois lagos que se alimentam mutuamente. A satisfação verdadeira nasce do encontro sincero, não da indulgência vazia.",i:"Lagos repousam um sobre o outro: a pessoa superior se reúne com amigos para discutir e praticar o que aprendeu."},
+"110010":{n:59,name:"Huan — Dispersão",cn:"渙",j:"Dissolver bloqueios e divisões acumuladas, como o vento espalhando a água. É hora de reunir esforços dispersos e dissolver o egoísmo que separa as pessoas.",i:"Vento sopra sobre a água: os antigos reis faziam oferendas e construíam templos para reunir os corações dispersos."},
+"011010":{n:60,name:"Chieh — Limitação",cn:"節",j:"Limites e estrutura são necessários para que algo flua de forma saudável, como margens que contêm um rio. Disciplina razoável traz êxito; restrição excessiva traz amargura.",i:"Água sobre o lago: a pessoa superior cria números e medidas, e examina virtude e conduta."},
+"110011":{n:61,name:"Chung Fu — Verdade Interior",cn:"中孚",j:"Sinceridade profunda que atravessa todas as barreiras, como confiança que comove até os seres mais distantes. A verdade interior, quando genuína, alcança o que a força não alcança.",i:"Vento sobre o lago: a pessoa superior discute casos criminais com indulgência, buscando atenuar punições."},
+"001100":{n:62,name:"Hsiao Kuo — Predomínio do Pequeno",cn:"小過",j:"Um momento para atenção aos detalhes e gestos pequenos, não grandes empreitadas. Como o pássaro que voa baixo, mantenha-se modesto e cuidadoso agora.",i:"Trovão na montanha: a pessoa superior, em sua conduta, se inclina ao excesso de reverência, em luto excede o luto, em gastos excede a economia."},
+"101010":{n:63,name:"Chi Chi — Depois da Conclusão",cn:"既濟",j:"Tudo está em seu devido lugar — mas o equilíbrio alcançado é frágil. O sucesso já obtido pede vigilância contínua, pois a ordem pode facilmente se desfazer.",i:"Água sobre fogo: a pessoa superior pensa no perigo e se previne contra ele antecipadamente."},
+"010101":{n:64,name:"Wei Chi — Antes da Conclusão",cn:"未濟",j:"O objetivo está próximo, mas ainda não alcançado — como o fim de uma travessia que exige um último cuidado. Tenha paciência: a precipitação no último passo desfaz tudo.",i:"Fogo sobre água: a pessoa superior é cautelosa na distinção das coisas, para que cada uma ocupe seu devido lugar."}
+};
+
+let lines = [];
+let castIndex = 0;
+let casting = false;
+
+function startCast() {
+  if (casting) return;
+  casting = true;
+  lines = [];
+  castIndex = 0;
+  document.getElementById('cast-btn').disabled = true;
+  document.getElementById('hexagram-area').style.display = 'none';
+  document.getElementById('result-hex-area').style.display = 'none';
+  document.getElementById('changing-block').style.display = 'none';
+  castNextLine();
+}
+
+function castNextLine() {
+  if (castIndex >= 6) {
+    casting = false;
+    document.getElementById('cast-btn').disabled = false;
+    document.getElementById('progress').textContent = '';
+    showResult();
+    return;
+  }
+  document.getElementById('progress').textContent = 'Lançando linha ' + (castIndex + 1) + ' de 6...';
+  const coinEls = [document.getElementById('c0'), document.getElementById('c1'), document.getElementById('c2')];
+  coinEls.forEach(e => e.classList.add('flipping'));
+  setTimeout(() => {
+    const results = [0, 0, 0].map(() => Math.random() < 0.5 ? 2 : 3);
+    coinEls.forEach((e, i) => {
+      e.classList.remove('flipping');
+      e.textContent = results[i] === 3 ? 'C' : 'K';
+    });
+    const sum = results.reduce((a, b) => a + b, 0);
+    lines.push(sum);
+    castIndex++;
+    setTimeout(castNextLine, 550);
+  }, 500);
+}
+
+function lineSVG(val) {
+  const isYang = (val === 7 || val === 9);
+  const color = '#000000';
+  let svg = '<svg class="line-svg" viewBox="0 0 120 14">';
+  if (isYang) {
+    svg += '<rect x="0" y="4" width="120" height="6" rx="2" fill="' + color + '"/>';
+  } else {
+    svg += '<rect x="0" y="4" width="52" height="6" rx="2" fill="' + color + '"/>';
+    svg += '<rect x="68" y="4" width="52" height="6" rx="2" fill="' + color + '"/>';
+  }
+  svg += '</svg>';
+  return svg;
+}
+
+function buildKey(arr) {
+  return arr.map(v => (v === 7 || v === 9) ? '1' : '0').join('');
+}
+
+function showResult() {
+  const key = buildKey(lines);
+  const hex = HEX[key];
+  document.getElementById('hexagram-area').style.display = 'flex';
+  document.getElementById('hex-number').textContent = 'Hexagrama ' + (hex ? hex.n : '?');
+  document.getElementById('hex-name').textContent = hex ? hex.name : 'Desconhecido';
+  document.getElementById('hex-chinese').textContent = hex ? hex.cn : '';
+
+  const linesEl = document.getElementById('hex-lines');
+  linesEl.innerHTML = '';
+  lines.forEach((v) => {
+    const row = document.createElement('div');
+    row.className = 'line-row';
+    row.innerHTML = lineSVG(v);
+    linesEl.appendChild(row);
+  });
+
+  document.getElementById('hex-judgment').textContent = hex ? hex.j : '';
+  document.getElementById('hex-image').textContent = hex ? hex.i : '';
+
+  const changingIdx = lines.map((v, i) => ((v === 6 || v === 9) ? i : -1)).filter(i => i >= 0);
+  if (changingIdx.length > 0) {
+    document.getElementById('changing-block').style.display = 'block';
+    const ordinals = ['primeira', 'segunda', 'terceira', 'quarta', 'quinta', 'sexta'];
+    document.getElementById('hex-changing').textContent =
+      'As linhas ' + changingIdx.map(i => ordinals[i]).join(', ') + ' estão em mutação — a situação está se transformando nesses pontos específicos. Quando o yin atinge seu extremo (6) ou o yang atinge o seu (9), a linha se inverte, revelando para onde as coisas estão se movendo.';
+
+    const resultLines = lines.map(v => {
+      if (v === 6) return 7;
+      if (v === 9) return 8;
+      return v;
+    });
+    const resultKey = buildKey(resultLines);
+    const resultHex = HEX[resultKey];
+    document.getElementById('result-hex-area').style.display = 'flex';
+    document.getElementById('result-number').textContent = 'Torna-se: Hexagrama ' + (resultHex ? resultHex.n : '?');
+    document.getElementById('result-name').textContent = resultHex ? resultHex.name : 'Desconhecido';
+    const rLinesEl = document.getElementById('result-lines');
+    rLinesEl.innerHTML = '';
+    resultLines.forEach(v => {
+      const row = document.createElement('div');
+      row.className = 'line-row';
+      row.innerHTML = lineSVG(v);
+      rLinesEl.appendChild(row);
+    });
+    document.getElementById('result-judgment').textContent = resultHex ? resultHex.j : '';
+  } else {
+    document.getElementById('result-hex-area').style.display = 'none';
+  }
+}
+
+function reset() {
+  lines = [];
+  castIndex = 0;
+  document.getElementById('hexagram-area').style.display = 'none';
+  document.getElementById('progress').textContent = '';
+  document.getElementById('c0').textContent = '—';
+  document.getElementById('c1').textContent = '—';
+  document.getElementById('c2').textContent = '—';
+  document.getElementById('q-input').value = '';
+}
+</script>
+</body>
+</html>
